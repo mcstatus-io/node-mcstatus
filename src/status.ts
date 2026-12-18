@@ -3,10 +3,13 @@ import { BASE_URL, REQUEST_TIMEOUT } from './enum';
 
 interface JavaStatusOptions {
 	query?: boolean,
+	timeout?: number, // Seconds, up to 10
 	baseURL?: string,
 }
 
 interface BedrockStatusOptions {
+	query?: boolean,
+	timeout?: number, // Seconds, up to 10
 	baseURL?: string,
 }
 
@@ -93,7 +96,8 @@ const formatAddress = (host: string, port: number): string => `${host.includes('
 
 const statusJava = async (host: string, port = 25565, options?: JavaStatusOptions): Promise<JavaStatusResponse> => {
     const result = await superagent
-        .get(`${options?.baseURL ?? BASE_URL}/status/java/${encodeURIComponent(formatAddress(host, port))}?query=${options?.query ?? true}`)
+        .get(`${options?.baseURL ?? BASE_URL}/status/java/${encodeURIComponent(formatAddress(host, port))}`)
+        .query({ query: options?.query, timeout: options?.timeout })
         .timeout({ deadline: REQUEST_TIMEOUT });
 
     return result.body as JavaStatusResponse;
@@ -102,6 +106,7 @@ const statusJava = async (host: string, port = 25565, options?: JavaStatusOption
 const statusBedrock = async (host: string, port = 19132, options?: BedrockStatusOptions): Promise<BedrockStatusResponse> => {
     const result = await superagent
         .get(`${options?.baseURL ?? BASE_URL}/status/bedrock/${encodeURIComponent(formatAddress(host, port))}`)
+        .query({ query: options?.query, timeout: options?.timeout })
         .timeout({ deadline: REQUEST_TIMEOUT });
 
     return result.body as BedrockStatusResponse;
