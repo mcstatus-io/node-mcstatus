@@ -88,9 +88,12 @@ interface BedrockStatusResponse extends StatusResponse {
 	}[]
 }
 
+// formatAddress writes a host and port as the API reads them, with an IPv6 address in brackets before its port
+const formatAddress = (host: string, port: number): string => `${host.includes(':') && !host.startsWith('[') ? `[${host}]` : host}:${port}`;
+
 const statusJava = async (host: string, port = 25565, options?: JavaStatusOptions): Promise<JavaStatusResponse> => {
     const result = await superagent
-        .get(`${options?.baseURL ?? BASE_URL}/status/java/${encodeURIComponent(host)}:${port}?query=${options?.query ?? true}`)
+        .get(`${options?.baseURL ?? BASE_URL}/status/java/${encodeURIComponent(formatAddress(host, port))}?query=${options?.query ?? true}`)
         .timeout({ deadline: REQUEST_TIMEOUT });
 
     return result.body as JavaStatusResponse;
@@ -98,7 +101,7 @@ const statusJava = async (host: string, port = 25565, options?: JavaStatusOption
 
 const statusBedrock = async (host: string, port = 19132, options?: BedrockStatusOptions): Promise<BedrockStatusResponse> => {
     const result = await superagent
-        .get(`${options?.baseURL ?? BASE_URL}/status/bedrock/${encodeURIComponent(host)}:${port}`)
+        .get(`${options?.baseURL ?? BASE_URL}/status/bedrock/${encodeURIComponent(formatAddress(host, port))}`)
         .timeout({ deadline: REQUEST_TIMEOUT });
 
     return result.body as BedrockStatusResponse;
